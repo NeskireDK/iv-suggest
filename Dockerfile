@@ -1,9 +1,10 @@
-FROM python:3.13-alpine
+FROM python:3.13-alpine3.25
 
 # psql is the transport: `query` parses the CSV this client prints, so the
 # client stays and only the connection changed. The major is pinned because
 # that is what alpine keeps; an exact version pin breaks on every repo bump.
-RUN apk add --no-cache postgresql16-client \
+# The alpine release is pinned too: 3.25 dropped postgresql16-client unannounced.
+RUN apk add --no-cache postgresql17-client \
  && pip install --no-cache-dir PyYAML==6.0.2
 
 COPY --chmod=0755 iv-suggest /usr/local/bin/iv-suggest
