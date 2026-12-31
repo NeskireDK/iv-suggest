@@ -17,7 +17,7 @@ news_channels:
 
 # Every account on the instance, including ones registered later. `min_watched`
 # below is what stops a new account being handed a dozen playlists it cannot
-# fill; `household` is what it gets in the meantime.
+# fill; the public feeds are what it gets in the meantime.
 auto_enrol:
   lanes: all
   exclude: []
@@ -47,8 +47,7 @@ defaults:
   min_seconds: 120              # drops Shorts
   privacy: unlisted             # a lane is a record of what somebody watches
   # Every lane here seeds from watch history, so below this it returns nothing
-  # worth showing. `household` overrides it to 0 and carries the account until
-  # the history is there.
+  # worth showing. The public feeds carry the account until the history is there.
   min_watched: 50
 
   # Tuned by simulation over 72 hourly ticks: ~3.4 new videos in the visible top
@@ -394,6 +393,8 @@ lanes:
       #   - {user: them@example.com, lane: suggested, share: 0.2}
 
   # THE PUBLIC FEEDS: what popular_playlists and trending_playlists point at.
+  # Only a logged-out viewer sees them, or an account without lanes yet: the
+  # Invidious fork serves everybody else their own home-mix and just-uploaded.
   # One playlist each for the whole instance, compiled from every account's mix
   # and weighted by how many of them hold a video, so agreement decides the top
   # rather than any one person's taste. `privacy: public` because a logged-out
@@ -443,21 +444,15 @@ lanes:
     min_watched: 0
     consensus:
       sources:
-        # One account, not the household: another viewer's channels were filling the public feed.
-        - {user: neskire, lane: just-uploaded}
+        - {users: all, lane: just-uploaded}
       repeat_channel_weight: 0.3  # a channel's 2nd and 3rd upload sit further down, not beside its 1st
 
-  # What a newly enrolled account opens onto, and a standing household feed for
-  # everyone else. `users: all` names nobody, so it keeps working as accounts
-  # come and go, and a member without the source lane yet is skipped rather
-  # than aborting the mix. Filtered per viewer like any mix, so the same blend
-  # hides what each person has already watched.
+  # The account's own lanes only: nobody is shown what somebody else watches.
   - id: household
     title: "Household"
     policy: mix
     size: 40
-    min_watched: 0
     mix:
       sources:
-        - {users: all, lane: suggested, share: 0.6}
-        - {users: all, lane: fresh-uploads, share: 0.4}
+        - {lane: suggested, share: 0.6}
+        - {lane: fresh-uploads, share: 0.4}
