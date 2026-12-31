@@ -443,7 +443,8 @@ lanes:
     min_watched: 0
     consensus:
       sources:
-        - {users: all, lane: just-uploaded}
+        # One account, not the household: another viewer's channels were filling the public feed.
+        - {user: neskire, lane: just-uploaded}
       repeat_channel_weight: 0.3  # a channel's 2nd and 3rd upload sit further down, not beside its 1st
 
   # What a newly enrolled account opens onto, and a standing household feed for
