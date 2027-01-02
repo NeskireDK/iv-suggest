@@ -88,6 +88,32 @@ defaults:
   recommend_age_floor: 0.15
 
 lanes:
+  # A topic the account was not watching a month ago and is now. Small on
+  # purpose: it is a tip-off, not a section, and it answers to whatever is
+  # bursting rather than to a genre anybody chose.
+  #
+  # First in the file because lanes spend the run budget in file order: 14th,
+  # it found its topic every night from 2026-12-31 and had no fetch left to search.
+  #
+  # terms 2 at ~20 results each is 2 fetches a night for the whole lane. The
+  # defaults for min_recent and min_lift are what this instance's own history
+  # wanted: on 2026-09-23 "wow forever" stood at 37 of the last 200 watched
+  # titles against 0 of the 951 before them, and the next distinct topic
+  # ("steam deck", 8 titles) was still well clear of the floor.
+  - id: burst
+    title: "Picking up on"
+    expand: topic_burst
+    size: 8
+    ttl_days: 10
+    max_age_days: 30            # a burst is about now; an old upload is not it
+    max_per_channel: 1          # 8 slots on one topic, so one voice each
+    refresh_per_day: 8          # the whole lane turns over nightly, like the topic
+    keep_min: 0
+    fetch_cap: 4
+    # Nothing is held back for going unwatched: the lane empties itself when the
+    # burst passes, because the terms stop clearing the floor.
+    stale_after_active_days: 0
+
   - id: suggested
     title: "Suggested"
     seed: {limit: 30, recent: 10, shuffle_window: 300}
@@ -330,29 +356,6 @@ lanes:
     keep_min: 10
     stale_after_active_days: 0  # nothing here is stale for being unwatched
     skip_news: true             # a 2023 news segment is stale, not a deep cut
-
-  # A topic the account was not watching a month ago and is now. Small on
-  # purpose: it is a tip-off, not a section, and it answers to whatever is
-  # bursting rather than to a genre anybody chose.
-  #
-  # terms 2 at ~20 results each is 2 fetches a night for the whole lane. The
-  # defaults for min_recent and min_lift are what this instance's own history
-  # wanted: on 2026-09-23 "wow forever" stood at 37 of the last 200 watched
-  # titles against 0 of the 951 before them, and the next distinct topic
-  # ("steam deck", 8 titles) was still well clear of the floor.
-  - id: burst
-    title: "Picking up on"
-    expand: topic_burst
-    size: 8
-    ttl_days: 10
-    max_age_days: 30            # a burst is about now; an old upload is not it
-    max_per_channel: 1          # 8 slots on one topic, so one voice each
-    refresh_per_day: 8          # the whole lane turns over nightly, like the topic
-    keep_min: 0
-    fetch_cap: 4
-    # Nothing is held back for going unwatched: the lane empties itself when the
-    # burst passes, because the terms stop clearing the floor.
-    stale_after_active_days: 0
 
   # One person's whole front page, and the source `popular` compiles from.
   # Spec: ~10% music, the rest recommendation driven.
